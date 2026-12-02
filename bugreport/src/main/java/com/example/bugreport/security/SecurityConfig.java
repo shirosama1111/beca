@@ -16,9 +16,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import java.util.List;
 
-@Configuration
-@EnableWebSecurity
-@RequiredArgsConstructor
+@Configuration @EnableWebSecurity @RequiredArgsConstructor
 public class SecurityConfig {
     private final JwtFilter jwtFilter;
     @Bean public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
@@ -28,9 +26,12 @@ public class SecurityConfig {
                         .requestMatchers("/api/auth/**").permitAll()
                         .requestMatchers("/", "/index.html", "/static/**", "/*.js", "/*.css").permitAll()
                         .requestMatchers("/api/admin/ai/**", "/api/admin/users/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/notifications/subscribe").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/reports").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/reports/*/ai-analysis").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/reports/my").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/reports/pending-approval").hasAnyRole("DEVELOPER", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/reports/*/approve").hasAnyRole("DEVELOPER", "ADMIN")
                         .requestMatchers("/api/reports/stats/**", "/api/reports/unassigned").hasAnyRole("DEVELOPER", "ADMIN")
                         .requestMatchers(HttpMethod.PATCH, "/api/reports/**").hasAnyRole("DEVELOPER", "ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/reports/**").hasAnyRole("DEVELOPER", "ADMIN")
