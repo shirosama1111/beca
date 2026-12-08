@@ -9,4 +9,6 @@ public class UpdateReportRequest {
     private String assignee;
     private String category;
     private String developmentNotes;
+    private Boolean confirmStatusChange;
+    private String closeReason;
 }
