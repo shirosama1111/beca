@@ -95,16 +95,16 @@ set ML_MODEL_URL=http://localhost:8091/predict
 mvnw.cmd spring-boot:run
 ```
 
-## 4. Cấu hình LLM (tùy chọn)
+## 4. Cấu hình LLM Gemini (có free tier)
 
-Stage LLM có thể dùng OpenAI-compatible API. Không commit API key vào mã nguồn.
+LLM dùng Google Gemini API qua endpoint tương thích OpenAI. Tạo API key trong [Google AI Studio](https://aistudio.google.com/app/apikey), sau đó đặt key vào biến môi trường `AI_API_KEY` — không commit key vào mã nguồn. Mặc định ứng dụng dùng model `gemini-3.8-flash` và endpoint bên dưới; có thể override bằng `AI_API_URL` hoặc `AI_MODEL`.
 
 ### macOS/Linux
 
 ```bash
-export AI_API_KEY=your-api-key
-export AI_API_URL=https://api.openai.com/v1/chat/completions
-export AI_MODEL=gpt-4o-mini
+export AI_API_KEY=your-google-ai-studio-api-key
+export AI_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+export AI_MODEL=gemini-3.8-flash
 cd bugreport
 ./mvnw spring-boot:run
 ```
@@ -112,14 +112,14 @@ cd bugreport
 ### Windows
 
 ```bat
-set AI_API_KEY=your-api-key
-set AI_API_URL=https://api.openai.com/v1/chat/completions
-set AI_MODEL=gpt-4o-mini
+set AI_API_KEY=your-google-ai-studio-api-key
+set AI_API_URL=https://generativelanguage.googleapis.com/v1beta/openai/chat/completions
+set AI_MODEL=gemini-3.8-flash
 cd bugreport
 mvnw.cmd spring-boot:run
 ```
 
-Nếu chưa cấu hình LLM, Rule-based và ML vẫn có thể hoạt động; phần LLM sẽ trả trạng thái `NOT_CONFIGURED`.
+Google có giới hạn sử dụng và quota miễn phí có thể thay đổi theo khu vực/chính sách. Không gửi dữ liệu nhạy cảm hoặc thông tin cá nhân không cần thiết tới provider. Nếu chưa cấu hình key, Rule-based và ML vẫn hoạt động; phần LLM trả trạng thái `NOT_CONFIGURED`.
 
 ## 5. Các trang phân tích
 
