@@ -24,8 +24,8 @@ public class LlmAnalysisService {
     private final ObjectMapper mapper;
     private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(8)).build();
     @Value("${AI_API_KEY:}") private String apiKey;
-    @Value("${AI_API_URL:https://api.openai.com/v1/chat/completions}") private String apiUrl;
-    @Value("${AI_MODEL:gpt-4o-mini}") private String model;
+    @Value("${AI_API_URL:https://generativelanguage.googleapis.com/v1beta/openai/chat/completions}") private String apiUrl;
+    @Value("${AI_MODEL:gemini-3.8-flash}") private String model;
 
     public LlmAnalysisService(ObjectMapper mapper) { this.mapper = mapper; }
 
