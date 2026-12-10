@@ -19,7 +19,7 @@
     .rule-form { display: grid; gap: 14px; }
     .field { min-width: 0; }
     .field label { display: block; margin-bottom: 6px; }
-    .field input, .field textarea { display: block; }
+    .field input, .field textarea, .field select { display: block; }
     .field textarea { min-height: 120px; resize: vertical; }
     .field textarea#finding { min-height: 150px; }
     .hint { display: block; margin-top: 5px; font-size: .78rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
@@ -50,7 +50,7 @@
     .empty-icon { display: block; margin-bottom: 10px; font-size: 1.8rem; color: var(--text-dim); }
     .loading { padding: 20px; text-align: center; }
     @media (max-width: 800px) { .rules-layout { grid-template-columns: 1fr; } }
-    @media (max-width: 520px) { main { width: min(100% - 20px, 1080px); margin-top: 12px; } .panel { padding: 16px; } .rule-card { flex-direction: column; } .rule-actions { width: 100%; } .rule-actions .btn { flex: 1; justify-content: center; } .nav-actions .btn { padding: 8px 10px; } }
+    @media (max-width: 520px) { main { width: min(100% - 20px, 1080px); margin-top: 12px; } .panel { padding: 16px; } .rule-card { flex-direction: column; } .rule-actions { width: 100%; } .rule-actions .btn { flex: 1; } }
   </style>
 </head>
 <body>
@@ -67,7 +67,7 @@
     <div class="rules-layout">
       <section class="panel" aria-labelledby="form-title">
         <div class="panel-heading"><h1 id="form-title">Tạo rule mới</h1></div>
-        <p class="intro">Rule bật sẽ được áp dụng ngay trong phân tích. Nhập các từ khóa dạng văn bản thường, phân tách bằng dấu phẩy; nội dung sẽ hiển thị khi có từ khóa khớp.</p>
+        <p class="intro">Rule bật sẽ được áp dụng ngay trong phân tích. Chọn mức hoạt động và nhập từ khóa để tạo nội dung phân tích.</p>
         <form id="rule-form" class="rule-form" novalidate>
           <input type="hidden" id="rule-id">
           <div class="field">
@@ -90,6 +90,18 @@
             <span class="hint" id="finding-hint">Nội dung hiển thị cho người dùng khi rule khớp; tối đa 2000 ký tự.</span>
             <p class="field-error" id="finding-error" aria-live="polite"></p>
             <span class="counter"><span id="finding-count">0</span>/2000</span>
+          </div>
+          <div class="field">
+            <label for="rule-level">Mức hoạt động <span aria-hidden="true">*</span></label>
+            <select class="input" id="rule-level" name="ruleLevel" required aria-describedby="rule-level-hint rule-level-error">
+              <option value="">Chọn mức hoạt động</option>
+              <option value="LOW">Thấp</option>
+              <option value="MEDIUM">Trung bình</option>
+              <option value="HIGH">Cao</option>
+              <option value="CRITICAL">Nghiêm trọng</option>
+            </select>
+            <span class="hint" id="rule-level-hint">Chọn mức độ áp dụng cho rule thay vì nhập thủ công.</span>
+            <p class="field-error" id="rule-level-error" aria-live="polite"></p>
           </div>
           <div class="checkbox-row"><input type="checkbox" id="enabled" checked><label for="enabled">Kích hoạt rule sau khi lưu</label></div>
           <div class="form-actions">

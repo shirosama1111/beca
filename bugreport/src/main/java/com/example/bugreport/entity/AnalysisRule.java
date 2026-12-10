@@ -11,5 +11,10 @@ public class AnalysisRule {
     @Column(nullable = false, length = 200) private String name;
     @Column(nullable = false, length = 2000) private String keywords;
     @Column(nullable = false, length = 2000) private String finding;
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    @Builder.Default private RuleLevel ruleLevel = RuleLevel.MEDIUM;
     @Builder.Default private boolean enabled = true;
+
+    public enum RuleLevel { LOW, MEDIUM, HIGH, CRITICAL }
 }

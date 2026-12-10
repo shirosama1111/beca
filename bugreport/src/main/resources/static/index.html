@@ -24,12 +24,9 @@
       <button class="btn btn-ghost" onclick="currentView='all';loadReports()" id="btn-all-reports" type="button"><i class="fa-solid fa-list" aria-hidden="true"></i> Tất cả</button>
       <button class="btn btn-ghost" onclick="currentView='my';loadMyReports()" id="btn-my-reports" type="button"><i class="fa-solid fa-bookmark" aria-hidden="true"></i> Của tôi</button>
       <a class="btn btn-ghost" href="/ai-analysis.html" title="Sử dụng AI phân tích lỗi"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i> AI phân tích</a>
-      <button class="btn btn-ghost" id="adminAiBtn" title="Công cụ AI dành cho quản trị viên" type="button"><i class="fa-solid fa-shield-halved" aria-hidden="true"></i> AI Admin</button>
-      <a class="btn btn-ghost" href="/developer.html" id="developerPortalLink" hidden><i class="fa-solid fa-code" aria-hidden="true"></i> Developer</a>
     </div>
     <button class="btn btn-ghost" onclick="logout()" type="button" aria-label="Đăng xuất" title="Đăng xuất"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i></button>
-  </div>
-</nav>
+  </nav>
 <div class="container" style="padding-top:24px">
   <div class="stats-grid">
     <div class="card stat-card cyan fade-in stagger-1"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-circle-exclamation"></i></div><div class="stat-number" id="stat-open">—</div><div class="stat-label">Đang mở</div></div>
@@ -42,7 +39,7 @@
     <div class="search-wrap"><span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span><input class="input" id="search-input" type="search" placeholder="Tìm báo cáo…" aria-label="Tìm báo cáo"></div>
     <select class="input" id="filter-status" aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="OPEN">Đang mở</option><option value="IN_PROGRESS">Đang xử lý</option><option value="RESOLVED">Đã xử lý</option><option value="CLOSED">Đã đóng</option><option value="WONT_FIX">Không sửa</option></select>
     <select class="input" id="filter-priority" aria-label="Lọc mức độ"><option value="">Tất cả mức độ</option><option value="CRITICAL">Nghiêm trọng</option><option value="HIGH">Cao</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp</option></select>
-    <select class="input" id="filter-category" aria-label="Lọc danh mục"><option value="">Tất cả danh mục</option><option value="UI">Giao diện</option><option value="API">API</option><option value="PERFORMANCE">Hiệu năng</option><option value="SECURITY">Bảo mật</option><option value="OTHER">Khác</option></select>
+    <select class="input" id="filter-category" aria-label="Lọc danh mục"><option value="">Tất cả danh mục</option><option value="UI">Giao diện</option><option value="API">API</option><option value="BUG">Lỗi</option><option value="FEATURE">Tính năng</option><option value="PERFORMANCE">Hiệu năng</option><option value="SECURITY">Bảo mật</option><option value="OTHER">Khác</option></select>
     <button class="btn btn-ghost" id="btn-clear-filters" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Xóa lọc</button>
   </div>
   <div id="reports-container" class="reports-grid" aria-live="polite"></div>
@@ -51,12 +48,5 @@
 <script src="js/app.js"></script>
 <script src="js/ai-severity-ui.js"></script>
 <script src="js/dashboard-enhancements.js"></script>
-<script>
-  try {
-    const user = JSON.parse(localStorage.getItem('authUser') || '{}');
-    const devLink = document.getElementById('developerPortalLink');
-    if (devLink && ['DEVELOPER', 'ADMIN'].includes(user.role)) devLink.hidden = false;
-  } catch (_) { /* invalid local profile */ }
-</script>
 </body>
 </html>
