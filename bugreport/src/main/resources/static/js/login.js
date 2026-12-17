@@ -3,7 +3,7 @@ const API_REGISTER = "/api/auth/register";
 
 /* ── Role → destination map ── */
 const ROLE_DESTINATIONS = {
-  ADMIN:     "/admin-users.html",
+  ADMIN:     "/dashboard.html",
   DEVELOPER: "/developer.html",
   USER:      "/index.html",
 };
@@ -118,7 +118,8 @@ async function handleLogin(e) {
     localStorage.setItem("token", data.token || data.accessToken);
 
     const authUser = {
-      id: data.id,
+      id: data.userId != null ? data.userId : data.id,
+      userId: data.userId != null ? data.userId : data.id,
       username: data.username,
       email: data.email,
       role: data.role
@@ -129,7 +130,7 @@ async function handleLogin(e) {
     const role = data.role || "USER";
 
     if (role === "ADMIN") {
-      window.location.href = "/admin-users.html";
+      window.location.href = "/dashboard.html";
     } else if (role === "DEVELOPER") {
       window.location.href = "/developer.html";
     } else {
@@ -197,7 +198,8 @@ async function handleRegister(e) {
       localStorage.setItem("token", data.token || data.accessToken);
 
       const authUser = {
-        id: data.id,
+        id: data.userId != null ? data.userId : data.id,
+      userId: data.userId != null ? data.userId : data.id,
         username: data.username,
         email: data.email,
         role: data.role
@@ -209,7 +211,7 @@ async function handleRegister(e) {
         const role = data.role || "USER";
 
         if (role === "ADMIN") {
-          window.location.href = "/admin-users.html";
+          window.location.href = "/dashboard.html";
         } else if (role === "DEVELOPER") {
           window.location.href = "/developer.html";
         } else {

@@ -146,3 +146,16 @@ Trên Windows dùng `mvnw.cmd` thay cho `./mvnw`.
 - Dataset ML thuộc nhánh `ai-beta` và chỉ dùng các dòng có `metadata.split=train` để huấn luyện.
 - Các nhãn/dataset synthetic không thay thế đánh giá của con người.
 - Chạy ML và các API key chỉ trong mạng/private environment khi triển khai thực tế.
+
+## Cấu trúc trang theo vai trò
+
+| Vai trò | Trang | Chức năng |
+|---|---|---|
+| Customer (USER) | `/index.html` | Gửi báo cáo, theo dõi tiến độ, **chat với developer** |
+| Developer | `/dashboard.html`, `/developer.html`, `/approvals.html`, `/ai-analysis.html` | Tổng quan, hàng đợi xử lý + chat, duyệt & chọn mức độ |
+| Admin | các trang của Developer + `/admin-ai-review.html`, `/admin-rules.html`, `/admin-users.html` | Quản lý rule (chọn mức độ/nhóm lỗi/từ khóa từ danh sách), AI review, người dùng |
+
+- Thanh điều hướng, chuông thông báo và kiểm tra quyền dùng chung ở `js/common.js`; mỗi trang tự chuyển người dùng về trang đúng vai trò.
+- Thông báo được lưu DB (`user_notifications`) và đẩy realtime qua SSE (`/api/notifications/subscribe?token=...`); API: `GET /api/notifications`, `POST /api/notifications/{id}/read`, `POST /api/notifications/read-all`.
+- Chat: `GET/POST /api/reports/{id}/chat` (customer chỉ chat trên báo cáo của mình).
+- Gợi ý mức độ khi duyệt: `GET /api/reports/{id}/severity-suggestion` (rule + ML). Rule admin có thêm `severity`, `category`; lựa chọn lấy từ `GET /api/admin/ai/rules/options`.

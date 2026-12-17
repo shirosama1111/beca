@@ -3,6 +3,7 @@
    ============================================================ */
 
 const API = "/api/admin/users";
+if (window.Beca.guard(["ADMIN"])) window.Beca.mountNav();
 let allUsers = [];
 
 /* ── Auth ── */
@@ -176,10 +177,6 @@ function escapeHtml(t) {
   return d.innerHTML;
 }
 
-function logout() {
-  localStorage.removeItem("authUser");
-  localStorage.removeItem("token");
-  window.location.href = "/login.html";
-}
+function logout() { window.Beca.logout(); }
 
 loadUsers();

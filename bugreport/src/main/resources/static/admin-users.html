@@ -70,16 +70,7 @@
 <body>
 
 <!-- ── Navbar ── -->
-<nav class="topbar">
-  <div class="brand">
-    <div class="logo">BR</div>
-    <span class="brand-name">BugReport</span>
-  </div>
-  <div class="nav-actions">
-    <a href="/index.html" class="btn btn-ghost"><i class="fa-solid fa-arrow-left"></i> Dashboard</a>
-    <button class="btn btn-ghost" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i></button>
-  </div>
-</nav>
+<nav id="app-nav" class="topbar"></nav>
 
 <div class="container" style="padding-top:28px">
 
@@ -153,6 +144,7 @@
   <span id="toast-msg">Role updated</span>
 </div>
 
+<script src="js/common.js"></script>
 <script src="js/admin-users.js"></script>
 </body>
 </html>

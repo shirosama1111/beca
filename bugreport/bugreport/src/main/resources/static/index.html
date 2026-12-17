@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BugReport — Báo cáo của tôi</title>
+  <meta name="theme-color" content="#0a0e1a">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .detail-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+    .detail-grid>div{background:var(--bg-3);padding:10px 12px;border-radius:var(--r-md);font-size:.86rem}
+    .detail-grid span{display:block;color:var(--text-dim);font-size:.72rem;margin-bottom:3px}
+    details.fold{margin-top:16px;border:1px solid var(--border);border-radius:var(--r-md);padding:10px 14px;background:var(--bg-3)}
+    details.fold summary{cursor:pointer;font-weight:600;font-size:.88rem;color:var(--text-muted)}
+    .field-label{display:block;margin-bottom:6px;font-weight:600;color:var(--text-muted);font-size:.86rem}
+    .ai-note{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--border);border-radius:var(--r-md);background:var(--bg-3);color:var(--text-muted);font-size:.84rem;line-height:1.5}
+    .ai-note i{color:var(--violet);margin-top:2px}
+  </style>
+</head>
+<body>
+<nav id="app-nav" class="topbar"></nav>
+<div class="container" style="padding-top:24px">
+  <div class="page-head">
+    <div><h1>Báo cáo của tôi</h1><p>Theo dõi tiến độ xử lý và trao đổi trực tiếp với developer phụ trách.</p></div>
+    <button class="btn btn-primary" id="newReportBtn" type="button"><i class="fa-solid fa-plus" aria-hidden="true"></i> Báo cáo lỗi mới</button>
+  </div>
+  <div class="stats-grid">
+    <div class="card stat-card cyan"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div><div class="stat-number" id="stat-total">—</div><div class="stat-label">Tổng báo cáo</div></div>
+    <div class="card stat-card violet"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-regular fa-clock"></i></div><div class="stat-number" id="stat-pending">—</div><div class="stat-label">Chờ duyệt</div></div>
+    <div class="card stat-card blue"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-spinner"></i></div><div class="stat-number" id="stat-progress">—</div><div class="stat-label">Đang xử lý</div></div>
+    <div class="card stat-card green"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="stat-number" id="stat-resolved">—</div><div class="stat-label">Đã xử lý</div></div>
+  </div>
+  <div class="filters-bar" style="margin-top:18px">
+    <div class="search-wrap"><span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span><input class="input" id="search-input" type="search" placeholder="Tìm theo tiêu đề…" aria-label="Tìm báo cáo"></div>
+    <select class="input" id="filter-status" aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="OPEN">Đang mở</option><option value="IN_PROGRESS">Đang xử lý</option><option value="RESOLVED">Đã xử lý</option><option value="CLOSED">Đã đóng</option><option value="WONT_FIX">Không sửa</option></select>
+    <select class="input" id="filter-priority" aria-label="Lọc mức độ"><option value="">Tất cả mức độ</option><option value="PENDING">Chờ duyệt</option><option value="CRITICAL">Nghiêm trọng</option><option value="HIGH">Cao</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp</option></select>
+    <button class="btn btn-ghost" id="btn-clear-filters" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Xóa lọc</button>
+  </div>
+  <div id="reports-container" class="reports-grid" aria-live="polite" style="margin-top:16px"></div>
+</div>
+
+<div id="report-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-content">
+    <div class="modal-header"><div class="modal-title" id="modal-title">Chi tiết báo cáo</div><button class="btn-close" id="modal-close" type="button" aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button></div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<script src="js/common.js"></script>
+<script src="js/chat.js"></script>
+<script src="js/customer.js"></script>
+</body>
+</html>

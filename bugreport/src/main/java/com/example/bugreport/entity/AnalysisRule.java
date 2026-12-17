@@ -11,5 +11,9 @@ public class AnalysisRule {
     @Column(nullable = false, length = 200) private String name;
     @Column(nullable = false, length = 2000) private String keywords;
     @Column(nullable = false, length = 2000) private String finding;
+    /** Mức độ mà rule này đề xuất khi khớp: LOW | MEDIUM | HIGH | CRITICAL (chọn từ danh sách). */
+    @Column(nullable = false, length = 20) @Builder.Default private String severity = "MEDIUM";
+    /** Nhóm lỗi: UI | API | PERFORMANCE | SECURITY | DATABASE | LOGIC | OTHER (chọn từ danh sách). */
+    @Column(nullable = false, length = 30) @Builder.Default private String category = "OTHER";
     @Builder.Default private boolean enabled = true;
 }

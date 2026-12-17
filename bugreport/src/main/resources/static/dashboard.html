@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BugReport — Tổng quan</title>
+  <meta name="theme-color" content="#0a0e1a">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .stats-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+    @media(max-width:700px){.stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    .prio-row{display:grid;grid-template-columns:110px 1fr 40px;gap:12px;align-items:center;margin:8px 0;font-size:.85rem}
+    .prio-track{height:10px;border-radius:6px;background:var(--bg-3);overflow:hidden}
+    .prio-bar{height:100%;border-radius:6px;min-width:4px;transition:width 500ms ease}
+  </style>
+</head>
+<body>
+<nav id="app-nav" class="topbar"></nav>
+<div class="container" style="padding-top:24px">
+  <div class="page-head">
+    <div><h1>Tổng quan hệ thống</h1><p>Toàn bộ báo cáo. Chọn một báo cáo để mở trong hàng đợi xử lý và chat với người gửi.</p></div>
+    <a class="pill-info" id="pending-banner" href="/approvals.html" hidden><i class="fa-solid fa-clipboard-check"></i> <span id="pending-count">0</span> báo cáo đang chờ duyệt →</a>
+  </div>
+  <div class="stats-grid">
+    <div class="card stat-card cyan"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-circle-exclamation"></i></div><div class="stat-number" id="stat-open">—</div><div class="stat-label">Đang mở</div></div>
+    <div class="card stat-card blue"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-spinner"></i></div><div class="stat-number" id="stat-progress">—</div><div class="stat-label">Đang xử lý</div></div>
+    <div class="card stat-card green"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-circle-check"></i></div><div class="stat-number" id="stat-resolved">—</div><div class="stat-label">Đã xử lý</div></div>
+    <div class="card stat-card violet"><div class="stat-glow"></div><div class="stat-icon"><i class="fa-solid fa-layer-group"></i></div><div class="stat-number" id="stat-total">—</div><div class="stat-label">Tổng báo cáo</div></div>
+  </div>
+  <div class="card" style="padding:20px;margin-top:14px"><h3 style="margin:0 0 12px;font-size:1rem">Phân loại theo mức độ</h3><div id="priority-chart"></div></div>
+  <div class="filters-bar" style="margin-top:18px">
+    <div class="search-wrap"><span class="search-icon"><i class="fa-solid fa-magnifying-glass"></i></span><input class="input" id="search-input" type="search" placeholder="Tìm báo cáo…" aria-label="Tìm báo cáo"></div>
+    <select class="input" id="filter-status" aria-label="Lọc trạng thái"><option value="">Tất cả trạng thái</option><option value="OPEN">Đang mở</option><option value="IN_PROGRESS">Đang xử lý</option><option value="RESOLVED">Đã xử lý</option><option value="CLOSED">Đã đóng</option><option value="WONT_FIX">Không sửa</option></select>
+    <select class="input" id="filter-priority" aria-label="Lọc mức độ"><option value="">Tất cả mức độ</option><option value="CRITICAL">Nghiêm trọng</option><option value="HIGH">Cao</option><option value="MEDIUM">Trung bình</option><option value="LOW">Thấp</option></select>
+    <select class="input" id="filter-category" aria-label="Lọc nhóm lỗi"><option value="">Tất cả nhóm lỗi</option><option value="UI">Giao diện</option><option value="API">API</option><option value="PERFORMANCE">Hiệu năng</option><option value="SECURITY">Bảo mật</option><option value="OTHER">Khác</option></select>
+    <button class="btn btn-ghost" id="btn-clear-filters" type="button"><i class="fa-solid fa-xmark" aria-hidden="true"></i> Xóa lọc</button>
+  </div>
+  <div id="reports-container" class="reports-grid" aria-live="polite" style="margin-top:16px"></div>
+</div>
+<script src="js/common.js"></script>
+<script src="js/dashboard.js"></script>
+</body>
+</html>

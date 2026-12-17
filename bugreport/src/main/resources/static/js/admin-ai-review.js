@@ -1,7 +1,8 @@
 (() => {
   const token = localStorage.getItem("token"); let user = {};
   try { user = JSON.parse(localStorage.getItem("authUser") || "{}"); } catch (_) {}
-  if (!token || user.role !== "ADMIN") { location.href = "/login.html"; return; }
+  if (!window.Beca.guard(["ADMIN"])) return;
+  window.Beca.mountNav();
   const headers = { Authorization: `Bearer ${token}`, "Content-Type": "application/json" };
   const report = document.getElementById("report"), run = document.getElementById("run"), status = document.getElementById("status"), reviews = document.getElementById("reviews"), filter = document.getElementById("filter");
   const esc = value => { const el = document.createElement("span"); el.textContent = value == null ? "" : String(value); return el.innerHTML; };
@@ -10,6 +11,6 @@
   async function submitReview(button) { const card = button.closest(".review"); button.disabled = true; try { const response = await fetch(`/api/admin/ai/reviews/${encodeURIComponent(card.dataset.id)}`, { method: "PATCH", headers, body: JSON.stringify({ status: button.dataset.review, adminNotes: card.querySelector(".notes").value }) }); if (!response.ok) throw Error(); await loadReviews(); } catch (_) { alert("Không thể lưu review. Thử lại."); button.disabled = false; } }
   report.addEventListener("change", () => { run.disabled = !report.value; });
   run.addEventListener("click", async () => { run.disabled = true; status.textContent = "Đang chạy Rule-based → trained ML → LLM…"; try { const response = await fetch(`/api/admin/ai/reports/${encodeURIComponent(report.value)}/analyze`, { method: "POST", headers }); if (!response.ok) throw Error(); status.textContent = "Hoàn tất; kết quả đã lưu PENDING để Admin duyệt."; filter.value = "PENDING"; await loadReviews(); } catch (_) { status.textContent = "Pipeline chưa chạy được. Kiểm tra cấu hình model/LLM."; } finally { run.disabled = !report.value; } });
-  document.getElementById("refresh").addEventListener("click", loadReviews); filter.addEventListener("change", loadReviews); document.getElementById("logout").addEventListener("click", () => { localStorage.clear(); location.href = "/login.html"; });
+  document.getElementById("refresh").addEventListener("click", loadReviews); filter.addEventListener("change", loadReviews);
   loadReports(); loadReviews();
 })();

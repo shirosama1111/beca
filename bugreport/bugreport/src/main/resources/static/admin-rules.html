@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0a0e1a">
+  <title>Quản lý AI Rules — Beca</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    main { position: relative; z-index: 1; width: min(100% - 32px, 1080px); margin: 28px auto 56px; }
+    .rules-layout { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+    .panel { min-width: 0; padding: 22px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-card); }
+    .panel-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+    .panel h1 { font-size: clamp(1.35rem, 3vw, 1.8rem); margin: 0; }
+    .panel h2 { font-size: 1.15rem; margin: 0; }
+    .intro, .hint { color: var(--text-muted); line-height: 1.55; }
+    .intro { margin: 0 0 20px; }
+    .rule-form { display: grid; gap: 14px; }
+    .field { min-width: 0; }
+    .field label { display: block; margin-bottom: 6px; }
+    .field input, .field textarea { display: block; }
+    .field textarea { min-height: 120px; resize: vertical; }
+    .field textarea#finding { min-height: 150px; }
+    .hint { display: block; margin-top: 5px; font-size: .78rem; text-transform: none; letter-spacing: 0; font-weight: 400; }
+    .field-error { min-height: 1.2em; color: var(--red); font-size: .8rem; margin-top: 3px; }
+    [aria-invalid="true"] { border-color: var(--red) !important; box-shadow: 0 0 0 2px var(--red-dim) !important; }
+    .counter { display: block; text-align: right; color: var(--text-dim); font-size: .75rem; font-weight: 400; text-transform: none; letter-spacing: 0; margin-top: 3px; }
+    .checkbox-row { display: flex; align-items: center; gap: 9px; color: var(--text-muted); }
+    .checkbox-row label { display: inline; margin: 0; }
+    .checkbox-row input { accent-color: var(--cyan); width: 16px; height: 16px; }
+    .form-actions, .nav-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .form-actions .btn { justify-content: center; }
+    #status { min-height: 1.5em; margin: 10px 0 0; }
+    #status[data-kind="error"] { color: var(--red); }
+    #status[data-kind="success"] { color: var(--green); }
+    .list-heading { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+    #rules { display: grid; gap: 12px; }
+    .rule-card { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 16px; background: var(--bg-2); border: 1px solid var(--border); border-radius: var(--r-md); }
+    .rule-content { min-width: 0; flex: 1; }
+    .rule-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; }
+    .rule-title-row h3 { font-size: 1rem; overflow-wrap: anywhere; }
+    .badge-enabled, .badge-disabled { display: inline-flex; align-items: center; padding: 3px 9px; border-radius: 999px; font-size: .7rem; font-weight: 700; }
+    .badge-enabled { color: var(--green); background: var(--green-dim); }
+    .badge-disabled { color: var(--text-muted); background: var(--surface-2); }
+    .rule-meta { display: flex; gap: 7px; color: var(--cyan); margin-top: 8px; font-size: .82rem; overflow-wrap: anywhere; }
+    .rule-finding { color: var(--text-muted); margin-top: 8px; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .rule-actions { display: flex; flex-shrink: 0; gap: 7px; }
+    .empty-state { text-align: center; padding: 36px 16px; color: var(--text-muted); }
+    .empty-icon { display: block; margin-bottom: 10px; font-size: 1.8rem; color: var(--text-dim); }
+    .loading { padding: 20px; text-align: center; }
+    @media (max-width: 800px) { .rules-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 520px) { main { width: min(100% - 20px, 1080px); margin-top: 12px; } .panel { padding: 16px; } .rule-card { flex-direction: column; } .rule-actions { width: 100%; } .rule-actions .btn { flex: 1; justify-content: center; } .nav-actions .btn { padding: 8px 10px; } }
+  </style>
+</head>
+<body>
+  <nav id="app-nav" class="topbar"></nav>
+
+  <main>
+    <div class="rules-layout">
+      <section class="panel" aria-labelledby="form-title">
+        <div class="panel-heading"><h1 id="form-title">Tạo rule mới</h1></div>
+        <p class="intro">Rule đang bật sẽ được áp dụng ngay khi phân tích báo cáo và dùng để <b>gợi ý mức độ</b> ở trang duyệt. Mọi thông tin chọn từ danh sách; chỉ từ khóa riêng mới cần gõ.</p>
+        <form id="rule-form" class="rule-form" novalidate>
+          <input type="hidden" id="rule-id">
+          <div class="field">
+            <label for="name">Tên rule <span aria-hidden="true">*</span></label>
+            <input class="input" id="name" name="name" required maxlength="200" autocomplete="off" placeholder="VD: Lỗi deadlock cơ sở dữ liệu">
+            <p class="field-error" id="name-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label>1. Chọn mức độ khi rule khớp <span aria-hidden="true">*</span></label>
+            <div class="sev-picker" id="severity-picker" role="radiogroup" aria-label="Mức độ"></div>
+            <p class="field-error" id="severity-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="category">2. Chọn nhóm lỗi <span aria-hidden="true">*</span></label>
+            <select class="input" id="category"></select>
+            <p class="field-error" id="category-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label>3. Chọn từ khóa nhận diện <span aria-hidden="true">*</span></label>
+            <div class="chip-box">
+              <div><div class="chip-label">Gợi ý theo nhóm lỗi (bấm để chọn/bỏ)</div><div class="chip-row" id="kw-suggest"></div></div>
+              <div><div class="chip-label">Từ khóa đã chọn</div><div class="chip-row" id="kw-selected"><span class="hint">Chưa chọn từ khóa nào.</span></div></div>
+              <div style="display:flex;gap:8px"><input class="input" id="kw-custom" maxlength="100" placeholder="Thêm từ khóa riêng rồi nhấn Enter" autocomplete="off"><button type="button" class="btn btn-ghost" id="kw-add">Thêm</button></div>
+            </div>
+            <p class="field-error" id="keywords-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="template">4. Chọn nội dung phân tích <span aria-hidden="true">*</span></label>
+            <select class="input" id="template"></select>
+            <textarea class="input" id="finding" name="finding" maxlength="2000" style="margin-top:8px;min-height:90px" placeholder="Nội dung hiển thị khi rule khớp (có thể chỉnh sau khi chọn mẫu)"></textarea>
+            <span class="hint">Chọn mẫu theo nhóm lỗi; có thể chỉnh sửa thêm nếu cần.</span>
+            <p class="field-error" id="finding-error" aria-live="polite"></p>
+          </div>
+          <div class="checkbox-row"><input type="checkbox" id="enabled" checked><label for="enabled">Kích hoạt rule sau khi lưu</label></div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" id="save-rule"><i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Lưu rule</button>
+            <button type="button" class="btn btn-ghost" id="reset"><i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Làm mới</button>
+          </div>
+        </form>
+        <p id="status" role="status" aria-live="polite" class="muted"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="rules-title">
+        <div class="list-heading"><h2 id="rules-title">Danh sách rule</h2><button class="btn btn-ghost" type="button" id="refresh-rules" aria-label="Tải lại danh sách rule"><i class="fa-solid fa-rotate" aria-hidden="true"></i><span>Tải lại</span></button></div>
+        <div id="rules" aria-live="polite"><p class="muted loading"><i class="fa-solid fa-spinner fa-spin" aria-hidden="true"></i> Đang tải danh sách rule…</p></div>
+      </section>
+    </div>
+  </main>
+  <script src="js/common.js?v=3"></script>
+  <script src="js/admin-rules.js?v=3"></script>
+</body>
+</html>

@@ -54,42 +54,45 @@
   </style>
 </head>
 <body>
-  <nav class="topbar">
-    <div class="brand"><div class="logo" aria-hidden="true">BR</div><span class="brand-name">Quản lý AI Rules</span></div>
-    <div class="nav-actions">
-      <a class="btn btn-ghost" href="/admin-ai-review.html"><i class="fa-solid fa-list-check" aria-hidden="true"></i><span>AI Review</span></a>
-      <a class="btn btn-ghost" href="/admin-workflow.html"><i class="fa-solid fa-inbox" aria-hidden="true"></i><span>Báo cáo chờ duyệt</span></a>
-      <a class="btn btn-ghost" href="/"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span>Dashboard</span></a>
-    </div>
-  </nav>
+  <nav id="app-nav" class="topbar"></nav>
 
   <main>
     <div class="rules-layout">
       <section class="panel" aria-labelledby="form-title">
         <div class="panel-heading"><h1 id="form-title">Tạo rule mới</h1></div>
-        <p class="intro">Rule bật sẽ được áp dụng ngay trong phân tích. Nhập các từ khóa dạng văn bản thường, phân tách bằng dấu phẩy; nội dung sẽ hiển thị khi có từ khóa khớp.</p>
+        <p class="intro">Rule đang bật sẽ được áp dụng ngay khi phân tích báo cáo và dùng để <b>gợi ý mức độ</b> ở trang duyệt. Mọi thông tin chọn từ danh sách; chỉ từ khóa riêng mới cần gõ.</p>
         <form id="rule-form" class="rule-form" novalidate>
           <input type="hidden" id="rule-id">
           <div class="field">
             <label for="name">Tên rule <span aria-hidden="true">*</span></label>
-            <input class="input" id="name" name="name" required maxlength="200" autocomplete="off" aria-describedby="name-hint name-error name-count">
-            <span class="hint" id="name-hint">Tên dễ nhận biết, tối đa 200 ký tự.</span>
+            <input class="input" id="name" name="name" required maxlength="200" autocomplete="off" placeholder="VD: Lỗi deadlock cơ sở dữ liệu">
             <p class="field-error" id="name-error" aria-live="polite"></p>
-            <span class="counter"><span id="name-count">0</span>/200</span>
           </div>
           <div class="field">
-            <label for="keywords">Từ khóa <span aria-hidden="true">*</span></label>
-            <input class="input" id="keywords" name="keywords" required maxlength="2000" placeholder="deadlock, lock wait" autocomplete="off" aria-describedby="keywords-hint keywords-error keywords-count">
-            <span class="hint" id="keywords-hint">Dùng dấu phẩy để phân tách. Không để trống mục hoặc lặp từ khóa.</span>
+            <label>1. Chọn mức độ khi rule khớp <span aria-hidden="true">*</span></label>
+            <div class="sev-picker" id="severity-picker" role="radiogroup" aria-label="Mức độ"></div>
+            <p class="field-error" id="severity-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label for="category">2. Chọn nhóm lỗi <span aria-hidden="true">*</span></label>
+            <select class="input" id="category"></select>
+            <p class="field-error" id="category-error" aria-live="polite"></p>
+          </div>
+          <div class="field">
+            <label>3. Chọn từ khóa nhận diện <span aria-hidden="true">*</span></label>
+            <div class="chip-box">
+              <div><div class="chip-label">Gợi ý theo nhóm lỗi (bấm để chọn/bỏ)</div><div class="chip-row" id="kw-suggest"></div></div>
+              <div><div class="chip-label">Từ khóa đã chọn</div><div class="chip-row" id="kw-selected"><span class="hint">Chưa chọn từ khóa nào.</span></div></div>
+              <div style="display:flex;gap:8px"><input class="input" id="kw-custom" maxlength="100" placeholder="Thêm từ khóa riêng rồi nhấn Enter" autocomplete="off"><button type="button" class="btn btn-ghost" id="kw-add">Thêm</button></div>
+            </div>
             <p class="field-error" id="keywords-error" aria-live="polite"></p>
-            <span class="counter"><span id="keywords-count">0</span>/2000</span>
           </div>
           <div class="field">
-            <label for="finding">Nội dung phân tích <span aria-hidden="true">*</span></label>
-            <textarea class="input" id="finding" name="finding" required maxlength="2000" placeholder="Mô tả dấu hiệu, nguyên nhân có thể và bước kiểm tra đề xuất…" aria-describedby="finding-hint finding-error finding-count"></textarea>
-            <span class="hint" id="finding-hint">Nội dung hiển thị cho người dùng khi rule khớp; tối đa 2000 ký tự.</span>
+            <label for="template">4. Chọn nội dung phân tích <span aria-hidden="true">*</span></label>
+            <select class="input" id="template"></select>
+            <textarea class="input" id="finding" name="finding" maxlength="2000" style="margin-top:8px;min-height:90px" placeholder="Nội dung hiển thị khi rule khớp (có thể chỉnh sau khi chọn mẫu)"></textarea>
+            <span class="hint">Chọn mẫu theo nhóm lỗi; có thể chỉnh sửa thêm nếu cần.</span>
             <p class="field-error" id="finding-error" aria-live="polite"></p>
-            <span class="counter"><span id="finding-count">0</span>/2000</span>
           </div>
           <div class="checkbox-row"><input type="checkbox" id="enabled" checked><label for="enabled">Kích hoạt rule sau khi lưu</label></div>
           <div class="form-actions">
@@ -106,6 +109,7 @@
       </section>
     </div>
   </main>
-  <script src="js/admin-rules.js"></script>
+  <script src="js/common.js?v=3"></script>
+  <script src="js/admin-rules.js?v=3"></script>
 </body>
 </html>

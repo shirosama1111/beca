@@ -1,7 +1,8 @@
 (() => {
   const token = localStorage.getItem("token"); let user = {};
   try { user = JSON.parse(localStorage.getItem("authUser") || "{}"); } catch (_) {}
-  if (!token) { location.href = "/login.html"; return; }
+  if (!window.Beca.guard(["USER", "DEVELOPER", "ADMIN"])) return;
+  window.Beca.mountNav();
   const developer = user.role === "DEVELOPER" || user.role === "ADMIN";
   const headers = { Authorization: `Bearer ${token}` };
   const report = document.getElementById("report"), button = document.getElementById("analyze"), status = document.getElementById("status"), output = document.getElementById("output");

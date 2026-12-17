@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BugReport — Duyệt báo cáo</title>
+  <meta name="theme-color" content="#0a0e1a">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .approve-card{padding:20px;margin-bottom:14px}
+    .approve-card h2{font-size:1.1rem;margin:0 0 6px;word-break:break-word}
+    .approve-meta{display:flex;flex-wrap:wrap;gap:10px;color:var(--text-muted);font-size:.82rem;margin-bottom:10px}
+    .approve-desc{white-space:pre-wrap;color:var(--text-muted);background:var(--bg-3);padding:12px;border-radius:var(--r-md);margin-bottom:14px;font-size:.88rem;max-height:140px;overflow:auto}
+    .suggest-box{margin:0 0 14px;padding:11px 13px;border:1px dashed var(--border-bright);border-radius:var(--r-md);font-size:.82rem;color:var(--text-muted);line-height:1.6}
+    .suggest-box b{color:var(--text)}
+    .approve-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+  </style>
+</head>
+<body>
+<nav id="app-nav" class="topbar"></nav>
+<main class="container" style="padding-top:24px;max-width:960px">
+  <div class="page-head">
+    <div><h1>Báo cáo chờ duyệt</h1><p>Chọn mức độ nghiêm trọng cho từng báo cáo. Hệ thống gợi ý sẵn dựa trên rule và mô hình ML; bạn có thể chọn lại.</p></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-ghost" id="refresh" type="button"><i class="fa-solid fa-rotate"></i> Tải lại</button>
+      <a class="btn btn-ghost" id="rules-link" href="/admin-rules.html" hidden><i class="fa-solid fa-sliders"></i> Quản lý AI rules</a>
+    </div>
+  </div>
+  <p class="status-line" id="status" role="status"></p>
+  <div id="reports" aria-live="polite">Đang tải…</div>
+</main>
+<script src="js/common.js"></script>
+<script src="js/approvals.js"></script>
+</body>
+</html>

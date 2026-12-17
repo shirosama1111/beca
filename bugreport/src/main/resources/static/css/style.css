@@ -902,3 +902,105 @@ label {
   .stat-number { font-size: 1.9rem; }
   .topbar { padding: 12px 16px; }
 }
+
+/* ============================================================
+   Thanh điều hướng theo vai trò + thông báo (common.js)
+   ============================================================ */
+.topbar { flex-wrap: wrap; }
+.nav-main { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; flex: 1; justify-content: center; }
+.nav-link { display: inline-flex; align-items: center; gap: 7px; padding: 8px 13px; border-radius: var(--r-md); color: var(--text-muted); font-size: .84rem; font-weight: 600; text-decoration: none; border: 1px solid transparent; transition: all 180ms ease; white-space: nowrap; }
+.nav-link:hover { color: var(--text); background: var(--surface); }
+.nav-link.active { color: var(--cyan); background: var(--cyan-dim); border-color: rgba(34,211,238,.28); }
+.role-pill { font-size: .68rem; padding: 3px 10px; border-radius: 12px; font-weight: 700; letter-spacing: .5px; margin-left: 4px; }
+.role-pill.ADMIN { background: rgba(245,158,11,.14); color: #f59e0b; border: 1px solid rgba(245,158,11,.3); }
+.role-pill.DEVELOPER { background: var(--violet-dim); color: var(--violet); border: 1px solid rgba(167,139,250,.28); }
+.role-pill.USER { background: var(--cyan-dim); color: var(--cyan); border: 1px solid rgba(34,211,238,.28); }
+.nav-user { font-size: .82rem; color: var(--text-muted); padding: 0 4px; max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notif-wrap { position: relative; }
+.notif-wrap .btn-icon { position: relative; }
+.notif-badge { position: absolute; top: -6px; right: -6px; min-width: 18px; height: 18px; padding: 0 5px; display: grid; place-items: center; border-radius: 20px; background: var(--red); color: #fff; font: 700 10px/1 system-ui; border: 2px solid var(--bg); }
+.notif-badge[hidden] { display: none; }
+.notif-dot { position: absolute; bottom: 3px; right: 3px; width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); }
+.notif-dot.live { background: var(--green); box-shadow: 0 0 6px var(--green); }
+.notif-panel { position: absolute; top: calc(100% + 10px); right: 0; width: min(380px, calc(100vw - 24px)); max-height: 460px; overflow: auto; z-index: 500; background: var(--bg-2); border: 1px solid var(--border-bright); border-radius: 12px; box-shadow: 0 16px 40px rgba(0,0,0,.5); }
+.notif-panel[hidden] { display: none; }
+.notif-head { position: sticky; top: 0; display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; background: var(--bg-2); border-bottom: 1px solid var(--border); }
+.notif-head button { border: 0; background: none; color: var(--cyan); font: inherit; font-size: .78rem; cursor: pointer; }
+.notif-empty { padding: 26px 12px; text-align: center; color: var(--text-muted); font-size: .85rem; }
+.notif-item { display: flex; gap: 10px; width: 100%; padding: 11px 14px; text-align: left; background: transparent; border: 0; border-bottom: 1px solid var(--border); color: inherit; cursor: pointer; font: inherit; }
+.notif-item:hover { background: var(--surface); }
+.notif-item.unread { background: rgba(34,211,238,.06); }
+.notif-item .ni-icon { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; flex-shrink: 0; background: var(--surface-2); color: var(--cyan); font-size: .8rem; }
+.notif-item .ni-body { min-width: 0; flex: 1; }
+.notif-item strong { display: block; font-size: .84rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.notif-item .ni-msg { display: block; margin-top: 2px; color: var(--text-muted); font-size: .77rem; line-height: 1.4; }
+.notif-item .ni-time { display: block; margin-top: 3px; color: var(--text-dim); font-size: .7rem; }
+#beca-toast { position: fixed; bottom: 24px; right: 24px; max-width: min(380px, calc(100vw - 32px)); background: var(--surface-2); border: 1px solid var(--border-bright); color: var(--text); padding: 12px 18px; border-radius: var(--r-md); font-size: .88rem; font-weight: 500; box-shadow: var(--shadow-float); opacity: 0; transform: translateY(10px); pointer-events: none; transition: all 250ms ease; z-index: 1200; display: flex; align-items: center; gap: 8px; }
+#beca-toast.show { opacity: 1; transform: none; pointer-events: auto; cursor: pointer; }
+#beca-toast.success { border-color: rgba(74,222,128,.3); color: var(--green); }
+#beca-toast.error { border-color: rgba(248,113,113,.3); color: var(--red); }
+#beca-toast.info { border-color: rgba(34,211,238,.3); color: var(--cyan); }
+@media (max-width: 900px) { .nav-main { order: 3; width: 100%; justify-content: flex-start; } }
+@media (max-width: 560px) { .topbar { padding: 10px 12px; } .brand-name, .nav-user { display: none; } .nav-link { padding: 7px 9px; font-size: .76rem; } }
+
+/* ── Page header + khối chung ── */
+.page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 18px; }
+.page-head h1 { font-size: 1.5rem; margin: 0; }
+.page-head p { color: var(--text-muted); font-size: .88rem; margin-top: 4px; }
+.pill-info { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px; border-radius: var(--r-md); background: var(--amber-dim); border: 1px solid rgba(251,191,36,.3); color: var(--amber); font-size: .84rem; text-decoration: none; font-weight: 600; }
+.sev-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: .72rem; font-weight: 700; white-space: nowrap; }
+.sev-LOW { background: var(--green-dim); color: var(--green); border: 1px solid rgba(74,222,128,.3); }
+.sev-MEDIUM { background: rgba(250,204,21,.12); color: #facc15; border: 1px solid rgba(250,204,21,.3); }
+.sev-HIGH { background: rgba(251,146,60,.14); color: #fb923c; border: 1px solid rgba(251,146,60,.3); }
+.sev-CRITICAL { background: var(--red-dim); color: var(--red); border: 1px solid rgba(248,113,113,.35); }
+.sev-PENDING { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+
+/* ── Chọn mức độ dạng thẻ (rule admin + duyệt báo cáo) ── */
+.sev-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+.sev-option { position: relative; display: block; cursor: pointer; }
+.sev-option input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+.sev-option .sev-card { display: block; padding: 11px 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-2); transition: all 160ms ease; height: 100%; }
+.sev-option .sev-card b { display: flex; align-items: center; gap: 7px; font-size: .88rem; }
+.sev-option .sev-card b::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: currentColor; }
+.sev-option .sev-card small { display: block; margin-top: 5px; color: var(--text-muted); font-size: .72rem; line-height: 1.4; }
+.sev-option:hover .sev-card { border-color: var(--border-bright); }
+.sev-option input:focus-visible + .sev-card { outline: 2px solid var(--cyan); outline-offset: 2px; }
+.sev-option.LOW .sev-card b { color: var(--green); } .sev-option.MEDIUM .sev-card b { color: #facc15; }
+.sev-option.HIGH .sev-card b { color: #fb923c; } .sev-option.CRITICAL .sev-card b { color: var(--red); }
+.sev-option input:checked + .sev-card { background: var(--surface); box-shadow: 0 0 0 2px currentColor; }
+.sev-option.LOW input:checked + .sev-card { color: var(--green); } .sev-option.MEDIUM input:checked + .sev-card { color: #facc15; }
+.sev-option.HIGH input:checked + .sev-card { color: #fb923c; } .sev-option.CRITICAL input:checked + .sev-card { color: var(--red); }
+.sev-option input:checked + .sev-card small { color: var(--text); }
+.sev-option .rec-tag { position: absolute; top: -8px; right: 8px; background: var(--cyan); color: #04121a; font-size: .62rem; font-weight: 800; padding: 2px 7px; border-radius: 8px; z-index: 1; }
+
+/* ── Chips từ khóa ── */
+.chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-3); color: var(--text-muted); font-size: .78rem; cursor: pointer; font-family: inherit; transition: all 150ms ease; }
+.chip:hover { border-color: var(--border-bright); color: var(--text); }
+.chip.on { background: var(--cyan-dim); border-color: rgba(34,211,238,.45); color: var(--cyan); }
+.chip.on::before { content: "✓"; font-weight: 700; }
+.chip.custom::after { content: "×"; font-weight: 700; opacity: .7; }
+.chip-box { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-2); }
+.chip-label { font-size: .72rem; text-transform: uppercase; letter-spacing: .8px; color: var(--text-dim); font-weight: 700; }
+
+/* ── Chat ── */
+.chat-box { display: flex; flex-direction: column; border: 1px solid var(--border); border-radius: var(--r-lg); background: var(--bg-2); overflow: hidden; }
+.chat-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; border-bottom: 1px solid var(--border); font-size: .84rem; font-weight: 700; }
+.chat-head small { color: var(--text-muted); font-weight: 400; }
+.chat-log { display: flex; flex-direction: column; gap: 10px; padding: 14px; height: 300px; overflow-y: auto; scroll-behavior: smooth; }
+.chat-empty { margin: auto; text-align: center; color: var(--text-muted); font-size: .85rem; line-height: 1.5; }
+.chat-msg { max-width: 82%; display: flex; flex-direction: column; gap: 3px; }
+.chat-msg.me { align-self: flex-end; align-items: flex-end; }
+.chat-msg.other { align-self: flex-start; align-items: flex-start; }
+.chat-meta { font-size: .7rem; color: var(--text-dim); display: flex; gap: 6px; align-items: center; }
+.chat-meta .role-pill { margin: 0; font-size: .6rem; padding: 1px 7px; }
+.chat-bubble { padding: 9px 13px; border-radius: 14px; font-size: .88rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.chat-msg.me .chat-bubble { background: linear-gradient(135deg, rgba(34,211,238,.28), rgba(96,165,250,.28)); border: 1px solid rgba(34,211,238,.35); border-bottom-right-radius: 4px; }
+.chat-msg.other .chat-bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.chat-form { display: flex; gap: 8px; padding: 10px; border-top: 1px solid var(--border); align-items: flex-end; }
+.chat-form textarea { flex: 1; min-height: 42px; max-height: 120px; resize: none; }
+.chat-hint { padding: 0 12px 8px; font-size: .72rem; color: var(--text-dim); }
+.btn-sm { padding: 6px 12px; font-size: .78rem; }
+.status-line { min-height: 1.3em; font-size: .8rem; color: var(--text-muted); }
+.status-line.error { color: var(--red); } .status-line.success { color: var(--green); }
+.pill-info[hidden] { display: none; }

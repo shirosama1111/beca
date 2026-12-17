@@ -20,6 +20,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 @RestController
@@ -106,9 +107,7 @@ public class ErrorReportController {
     public ResponseEntity<List<Comment>> getComments(@PathVariable Long id, Authentication auth) {
         ErrorReport report = service.getById(id);
         requireReportAccess(report, auth);
-        List<Comment> comments = service.getComments(id);
-        if (!isReviewer(auth)) comments = comments.stream().filter(c -> !"INTERNAL".equalsIgnoreCase(c.getType())).toList();
-        return ResponseEntity.ok(comments);
+        return ResponseEntity.ok(isReviewer(auth) ? service.getComments(id) : service.getPublicComments(id));
     }
 
     @PostMapping("/{id}/comments")
@@ -126,12 +125,13 @@ public class ErrorReportController {
         request.setText(text);
         request.setType(type);
         Comment saved = service.addComment(id, request, auth);
+        Long actorId = extractUserId(auth);
         if ("INTERNAL".equals(type)) {
-            notifications.publishToReviewers("report-comment", reportSummary(report, "Có ghi chú nội bộ mới."));
-        } else if (report.getReporterUserId() != null && report.getReporterUserId().equals(extractUserId(auth))) {
-            notifications.publishToReviewers("report-comment", reportSummary(report, "Người gửi đã bình luận."));
-        } else if (report.getReporterUserId() != null) {
-            notifications.publishReportUpdate("report-comment", report, "Developer đã trả lời báo cáo của bạn.");
+            notifications.notifyReviewers("report-comment", report, "Có ghi chú nội bộ mới ở báo cáo \"" + titleOf(report) + "\".", actorId);
+        } else if (!reviewer) {
+            notifications.notifyAssigneeOrReviewers("report-comment", report, "Người gửi đã bình luận ở báo cáo \"" + titleOf(report) + "\".", actorId, null);
+        } else {
+            notifications.notifyUser(report.getReporterUserId(), "report-comment", report, "Developer đã bình luận ở báo cáo \"" + titleOf(report) + "\".");
         }
         return ResponseEntity.ok(saved);
     }
@@ -142,7 +142,7 @@ public class ErrorReportController {
         if (request == null) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Dữ liệu cập nhật không hợp lệ.");
         ErrorReport before = service.getById(id);
         validateUpdate(before, request, auth);
-        ErrorReport saved = service.update(id, request);
+        ErrorReport saved = service.update(id, request, username(auth));
         publishUpdate(before, saved, request, auth);
         return ResponseEntity.ok(saved);
     }
@@ -161,15 +161,15 @@ public class ErrorReportController {
         if (!isReviewer(auth)) throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         String username = username(auth);
         if (username == null || username.isBlank()) throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);
-        ErrorReport before = service.getById(id);
-        if (before.getAssignee() != null && !before.getAssignee().isBlank() && !before.getAssignee().equals(username)) {
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Báo cáo này đã được developer khác nhận.");
+        ErrorReport saved;
+        try {
+            saved = service.claim(id, username);
+        } catch (IllegalStateException conflict) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, conflict.getMessage());
         }
-        UpdateReportRequest request = new UpdateReportRequest();
-        request.setAssignee(username);
-        ErrorReport saved = service.update(id, request);
-        notifications.publishToReviewers("report-updated", reportSummary(saved, username + " đã nhận báo cáo."));
-        notifications.publishReportUpdate("report-updated", saved, "Developer " + username + " đã nhận xử lý báo cáo của bạn.");
+        Long actorId = extractUserId(auth);
+        notifications.notifyReviewers("report-updated", saved, username + " đã nhận xử lý báo cáo \"" + titleOf(saved) + "\".", actorId);
+        notifications.notifyUser(saved.getReporterUserId(), "report-updated", saved, "Developer " + username + " đã nhận xử lý báo cáo \"" + titleOf(saved) + "\" của bạn.");
         return ResponseEntity.ok(saved);
     }
 
@@ -192,8 +192,8 @@ public class ErrorReportController {
             String next = request.getStatus().trim().toUpperCase(Locale.ROOT);
             if (!STATUSES.contains(next)) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trạng thái không hợp lệ.");
             request.setStatus(next);
-            if (!hasRole(auth, "ROLE_ADMIN") && current.getAssignee() != null && !current.getAssignee().equals(username(auth))) {
-                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Chỉ developer đang phụ trách mới được cập nhật trạng thái.");
+            if (!hasRole(auth, "ROLE_ADMIN") && !Objects.equals(current.getAssignee(), username(auth))) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Hãy nhận xử lý báo cáo trước; chỉ developer đang phụ trách mới được cập nhật trạng thái.");
             }
             if (Set.of("CLOSED", "WONT_FIX").contains(next) && !next.equals(current.getStatus())) {
                 if (!Boolean.TRUE.equals(request.getConfirmStatusChange())) throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cần xác nhận trước khi đóng hoặc từ chối báo cáo.");
@@ -214,25 +214,26 @@ public class ErrorReportController {
     }
 
     private void publishUpdate(ErrorReport before, ErrorReport saved, UpdateReportRequest request, Authentication auth) {
-        if (request.getStatus() != null) {
-            String message = "Trạng thái báo cáo đã đổi thành " + saved.getStatus() + ".";
-            notifications.publishToReviewers("report-updated", reportSummary(saved, message));
-            notifications.publishReportUpdate("report-updated", saved, message);
+        Long actorId = extractUserId(auth);
+        if (request.getStatus() != null && !Objects.equals(before.getStatus(), saved.getStatus())) {
+            String message = "Trạng thái báo cáo \"" + titleOf(saved) + "\" đã đổi thành " + saved.getStatus() + ".";
+            notifications.notifyReviewers("report-updated", saved, message, actorId);
+            notifications.notifyUser(saved.getReporterUserId(), "report-updated", saved, message);
             if (Set.of("CLOSED", "WONT_FIX").contains(saved.getStatus()) && request.getCloseReason() != null) {
                 CommentRequest closeComment = new CommentRequest();
                 closeComment.setText("Lý do đóng/từ chối: " + request.getCloseReason().trim());
                 closeComment.setType("PUBLIC");
                 service.addComment(saved.getId(), closeComment, auth);
-                notifications.publishReportUpdate("report-comment", saved, "Developer đã thêm lý do xử lý.");
+                notifications.notifyUser(saved.getReporterUserId(), "report-comment", saved, "Developer đã thêm lý do xử lý cho báo cáo \"" + titleOf(saved) + "\".");
             }
         }
-        if (request.getDevelopmentNotes() != null) {
-            notifications.publishToReviewers("report-updated", reportSummary(saved, "Ghi chú nội bộ đã được cập nhật."));
+        if (request.getDevelopmentNotes() != null && !Objects.equals(before.getDevelopmentNotes(), saved.getDevelopmentNotes())) {
+            notifications.notifyReviewers("report-updated", saved, "Ghi chú nội bộ của báo cáo \"" + titleOf(saved) + "\" đã được cập nhật.", actorId);
         }
     }
 
-    private Map<String, Object> reportSummary(ErrorReport report, String message) {
-        return Map.of("reportId", report.getId(), "title", report.getTitle() == null ? "Báo cáo" : report.getTitle(), "status", report.getStatus() == null ? "" : report.getStatus(), "message", message);
+    private String titleOf(ErrorReport report) {
+        return report.getTitle() == null || report.getTitle().isBlank() ? "#" + report.getId() : report.getTitle();
     }
 
     private void requireReportAccess(ErrorReport report, Authentication auth) {
